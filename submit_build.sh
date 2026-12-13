@@ -65,10 +65,7 @@ if [[ ! "$TAP_SLUG" =~ ^[^/]+/[^/]+$ ]]; then
     exit 1
 fi
 
-# Targets included in the Homebrew formula. brew is the macOS distribution
-# channel only — Linux users `cargo install --git` and Windows users
-# grab the zip from the GitHub Release. CD still builds and ships all five
-# targets, but the formula only references the macOS ones.
+# The macOS targets, the only ones the formula references. Linux and Windows users download the release.
 TARGETS=(
     "aarch64-apple-darwin"
     "x86_64-apple-darwin"

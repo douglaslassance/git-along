@@ -16,7 +16,7 @@ class GitAlong < Formula
     strategy :github_latest
   end
 
-  # macOS-only on Homebrew. Linux users install with `cargo install --git`.
+  # macOS only on Homebrew. Linux and Windows users download the release.
   depends_on :macos
 
   on_macos do

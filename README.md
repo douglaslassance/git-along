@@ -4,12 +4,10 @@ Git Along is a CLI for Git repositories that seeks to prevent conflicts between 
 
 ## Install
 
-```shell
-# Via Homebrew
-brew install douglaslassance/douglaslassance-tap/git-along
+Install with [Homebrew](https://brew.sh).
 
-# From source via Cargo
-cargo install --git https://github.com/douglaslassance/git-along
+```shell
+brew install douglaslassance/douglaslassance-tap/git-along
 ```
 
 > [!NOTE]
