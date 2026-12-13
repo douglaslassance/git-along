@@ -1,4 +1,4 @@
-# Catapult only publishes the GitHub release, with the notes every release carries.
+# Catapult only publishes the GitHub release.
 [app]
 name = "git-along"
 slug = "git-along"
