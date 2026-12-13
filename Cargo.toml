@@ -11,6 +11,8 @@ homepage = "https://github.com/douglaslassance/git-along"
 readme = "README.md"
 keywords = ["git", "vcs", "collaboration", "cli"]
 categories = ["command-line-utilities", "development-tools"]
+# Release tooling, not part of the crate.
+exclude = ["catapult", "catapult.toml"]
 
 [[bin]]
 name = "git-along"
