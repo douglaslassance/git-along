@@ -1,13 +1,4 @@
-# Catapult only publishes the GitHub release, with the notes every app's releases carry.
+# Catapult only publishes the GitHub release, with the notes every release carries.
 [app]
-name      = "git-along"
-slug      = "git-along"
-bundle_id = "com.douglaslassance.git-along"
-team_id   = "556XHQJK3G"
-developer = "Douglas Lassance"
-min_macos = "11.0"
-
-[build]
-kind       = "cargo"
-platform   = "desktop"
-executable = "git-along"
+name = "git-along"
+slug = "git-along"
