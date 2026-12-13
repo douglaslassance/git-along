@@ -13,7 +13,7 @@ use clap::{Parser, Subcommand};
 #[command(
     name = "git-along",
     bin_name = "git along",
-    version,
+    version = crate::VERSION,
     about = "Keep your team in sync on what's being worked on across Git clones.",
     propagate_version = true
 )]

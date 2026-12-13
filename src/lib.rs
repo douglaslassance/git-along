@@ -27,5 +27,5 @@ pub use store::Store;
 
 pub use error::{Error, Result};
 
-/// Crate version, sourced from `Cargo.toml` at compile time.
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// The release tag this build came from, or the last tag and how far past it: `1.1.0` or `1.1.0+3.gabc1234`.
+pub const VERSION: &str = env!("GIT_ALONG_VERSION");

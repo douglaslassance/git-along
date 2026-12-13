@@ -1,14 +1,16 @@
 name: cd
 
-# Releases fire when a SemVer tag (no `v` prefix, e.g. 1.0.0 or 1.0.0-rc.1)
-# is pushed. workflow_dispatch is kept as a manual escape hatch — handy for
-# re-running a release that hit a transient failure, or for dry-running on
-# the current Cargo.toml version without cutting a tag.
+# The tag is the version. Pushing one releases it, and a manual run releases and tags the version it is given.
 on:
   push:
     tags:
       - '*.*.*'
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, such as 1.2.0
+        required: true
+        type: string
 
 env:
   REPO_NAME: git-along
@@ -22,44 +24,25 @@ jobs:
       version: ${{ steps.version.outputs.VERSION }}
       should_release: ${{ steps.version.outputs.SHOULD_RELEASE }}
     steps:
-      - uses: actions/checkout@v4
       - name: Resolve version and check for existing release
         id: version
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version || github.ref_name }}
         run: |
-          CARGO_VERSION=$(awk -F'"' '/^version =/ { print $2; exit }' Cargo.toml)
-
-          # Tag-triggered runs are the canonical release path. Read the
-          # version from the tag and require Cargo.toml to match exactly —
-          # otherwise the binary would print one version while the GitHub
-          # Release tag and tap PR claim another. workflow_dispatch falls
-          # back to whatever Cargo.toml says, since there's no tag to
-          # consult.
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            TAG_VERSION="${GITHUB_REF#refs/tags/}"
-            if [[ "$TAG_VERSION" != "$CARGO_VERSION" ]]; then
-              echo "::error::Tag '${TAG_VERSION}' does not match Cargo.toml version '${CARGO_VERSION}'. Bump Cargo.toml first, or retag."
-              exit 1
-            fi
-            VERSION="$TAG_VERSION"
-            echo "Tag-driven release: ${VERSION}"
-          else
-            VERSION="$CARGO_VERSION"
-            echo "Manual run: using Cargo.toml version ${VERSION}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+].+)?$ ]]; then
+            echo "::error::'${VERSION}' is not a bare SemVer version such as 1.2.0."
+            exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
 
-          # Probe for an existing GitHub Release at this tag. If it's
-          # there, skip — re-running the workflow on the same version is
-          # idempotent. The auto-injected GITHUB_TOKEN is enough to read
-          # releases on this repo.
+          # Running again on a released version skips instead of failing.
           if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "SHOULD_RELEASE=false" >> "$GITHUB_OUTPUT"
-            echo "Release ${VERSION} already exists — skipping."
+            echo "Release ${VERSION} already exists, skipping."
           else
             echo "SHOULD_RELEASE=true" >> "$GITHUB_OUTPUT"
-            echo "Release ${VERSION} not found — building."
+            echo "Release ${VERSION} not found, building."
           fi
 
   build:
@@ -90,6 +73,9 @@ jobs:
             os: windows-latest
             archive: zip
     runs-on: ${{ matrix.os }}
+    env:
+      # build.rs stamps it into the binary and the man pages.
+      GIT_ALONG_VERSION: ${{ needs.detect-version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -177,6 +163,7 @@ jobs:
         with:
           tag_name: ${{ needs.detect-version.outputs.version }}
           name: ${{ needs.detect-version.outputs.version }}
+          target_commitish: ${{ github.sha }}
           files: dist/*
           fail_on_unmatched_files: true
           generate_release_notes: true
